@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab Room — LAN Lab Chat</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%234f46e5'/%3E%3Cpath d='M18 14a2 2 0 0 1-2 2H9l-3 3V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="chat-page" data-username="{{ username }}" data-max-length="{{ max_length }}">
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          type="button"
+          id="toggle-sidebar-btn"
+          class="icon-btn mobile-only"
+          aria-label="Toggle online users list"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span id="mobile-online-count" class="mobile-count">0</span>
+        </button>
+
+        <div class="topbar-brand">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>LAN Lab Chat</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span id="connection-pill" class="status-pill status-connecting">Connecting...</span>
+        <span class="user-badge" title="Signed in as {{ username }}">{{ username }}</span>
+        <a href="{{ url_for('connect_page') }}" class="btn btn-ghost btn-sm" title="Share QR code & LAN IP">QR / IP</a>
+        <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+      </div>
+    </header>
+
+    <!-- Auto-Reconnect Warning Banner (hidden when connected) -->
+    <div id="reconnect-banner" class="reconnect-banner hidden" role="status" aria-live="polite">
+      Connection lost. Reconnecting to server...
+    </div>
+
+    <!-- Main Workspace: Online Users Sidebar + Chat Area -->
+    <div class="chat-layout">
+      <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+      <aside id="users-sidebar" class="sidebar" aria-label="Rooms and users">
+        <div class="sidebar-section">
+          <div class="sidebar-header">
+            <h2>Room</h2>
+          </div>
+          <div class="channel-list">
+            <button type="button" id="channel-group-btn" class="channel-btn active">
+              <span class="channel-hash" aria-hidden="true">#</span>
+              <span class="channel-name">Lab Group Chat</span>
+              <span id="group-unread-badge" class="unread-badge hidden">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-header">
+          <h2>Private Chat (<span id="online-count">0</span> online)</h2>
+        </div>
+        <ul id="online-users-list" class="user-list"></ul>
+        <div class="sidebar-footer">
+          <small>Click any user for private 1-to-1 chat</small>
+        </div>
+      </aside>
+
+      <section class="chat-main" aria-label="Chat messages">
+        <div id="chat-header" class="chat-header">
+          <div class="chat-header-title-row">
+            <span id="chat-mode-badge" class="mode-badge mode-group">GROUP</span>
+            <h3 id="chat-header-title"># Lab Group Chat</h3>
+          </div>
+          <p id="chat-header-subtitle" class="chat-header-subtitle">
+            Messages here are visible to everyone in the laboratory
+          </p>
+        </div>
+
+        <div id="messages-container" class="messages-container" aria-live="polite">
+          <div id="empty-state" class="empty-state">
+            No messages yet. Say hello to the lab!
+          </div>
+        </div>
+
+        <div id="error-toast" class="error-toast hidden" role="alert"></div>
+
+        <form id="message-form" class="composer" autocomplete="off">
+          <div class="composer-input-wrap">
+            <textarea
+              id="message-input"
+              rows="1"
+              maxlength="{{ max_length }}"
+              placeholder="Type a message (Enter to send, Shift+Enter for new line)..."
+              aria-label="Message input"
+              required
+            ></textarea>
+            <span id="char-counter" class="char-counter">0 / {{ max_length }}</span>
+          </div>
+          <button type="submit" id="send-btn" class="btn btn-primary send-btn">
+            <span>Send</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- Local Socket.IO v4 client bundle (100% offline, no CDN) -->
+  <script src="{{ url_for('static', filename='js/socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+</body>
+</html>

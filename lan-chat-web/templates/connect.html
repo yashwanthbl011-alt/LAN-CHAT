@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connect — LAN Lab Chat</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%234f46e5'/%3E%3Cpath d='M18 14a2 2 0 0 1-2 2H9l-3 3V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-page">
+  <main class="auth-card connect-card">
+    <div class="auth-header">
+      <div class="brand-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <circle cx="12" cy="20" r="1"></circle>
+        </svg>
+      </div>
+      <h1>Join LAN Lab Chat</h1>
+      <p class="subtitle">Connect devices to the same Hotspot, Wi-Fi, or Ethernet LAN</p>
+    </div>
+
+    <div class="qr-box">
+      {{ qr_svg | safe }}
+      <p class="qr-caption">Scan with a phone camera or open the URL below in any browser</p>
+    </div>
+
+    <div class="url-highlight">
+      <span class="url-label">Server Address</span>
+      <code id="primary-url">{{ primary_url }}</code>
+    </div>
+
+    {% if all_urls|length > 1 %}
+      <div class="other-urls">
+        <p class="other-urls-title">Other detected network interfaces:</p>
+        <ul>
+          {% for url in all_urls %}
+            <li><code>{{ url }}</code></li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <div class="connect-actions">
+      {% if is_logged_in %}
+        <a href="{{ url_for('index') }}" class="btn btn-primary btn-full">Return to Chat Room</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-primary btn-full">Go to Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-secondary btn-full">Create Account</a>
+      {% endif %}
+    </div>
+  </main>
+</body>
+</html>
